@@ -363,28 +363,14 @@ void group_shock(raker::Settings &vh, cell::CellArr &cells)
                   { return x.second->mach_peak > y.second->mach_peak; });
 
         LOG() << "  Shock Catalog: " << sorted.size() << " groups";
-        LOG() << "  "
-              << std::setw(8) << "group_id"
-              << std::setw(8) << "n_cells"
-              << std::setw(10) << "Mach_pk"
-              << std::setw(10) << "Mach_mn"
-              << std::setw(10) << "cx"
-              << std::setw(10) << "cy"
-              << std::setw(10) << "cz"
-              << std::setw(12) << "area";
+        LOG() << "  " << std::setw(7) << "gid" << std::setw(8) << "n_cells"
+              << std::setw(9) << "Mach_pk" << std::setw(11) << "area";
         for (auto &[gid_f, ap] : sorted)
         {
             const GroupAccum &a = *ap;
-            const double inv_n = 1.0 / a.n;
-            LOG() << "  "
-                  << std::setw(8) << gid_f
-                  << std::setw(8) << a.n
-                  << std::setw(10) << std::fixed << std::setprecision(3) << a.mach_peak
-                  << std::setw(10) << a.mach_sum * inv_n
-                  << std::setw(10) << a.x_sum * inv_n
-                  << std::setw(10) << a.y_sum * inv_n
-                  << std::setw(10) << a.z_sum * inv_n
-                  << std::setw(12) << std::scientific << std::setprecision(3) << a.area;
+            //LOG() << "  " << std::setw(7) << gid_f << std::setw(8) << a.n
+            //      << std::setw(9) << std::fixed << std::setprecision(2) << a.mach_peak
+            //      << std::setw(11) << std::scientific << std::setprecision(2) << a.area;
         }
         LOG() << "  group_shock done";
     }

@@ -63,7 +63,7 @@ namespace raker
             double jump_more      = 1.5;  // initial push factor for post-shock walk
             double shock_lim      = 5.0;  // max walk distance in dx units
             double T_min          = 0.0;  // cold-gas floor for pre-shock (sim units, 0=off)
-            double group_mach_tol = 0.3;  // relative Mach tolerance for shock grouping
+            double group_mach_tol = 0.5;  // relative Mach tolerance for shock grouping
         } shock_set;
     };
 }
@@ -114,7 +114,7 @@ inline void print_config(raker::Settings& vh) {
     LOG() << "  * shock_levelmin:            " << vh.shock_levelmin;
     LOG() << "  * jump_more:                 " << vh.shock_set.jump_more;
     LOG() << "  * shock_lim:                 " << vh.shock_set.shock_lim;
-    LOG() << "  * T_min:                     " << vh.shock_set.T_min;
+    LOG() << "  * T_min:                     " << vh.shock_set.T_min << " K (physical)";
     LOG() << "  * group_mach_tol:            " << vh.shock_set.group_mach_tol;
     LOG() << "//-----";
 }

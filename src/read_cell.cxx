@@ -829,6 +829,30 @@ cell::CellArr get_cell(raker::Settings &vh)
 
 cell::CellArr read_cell(raker::Settings &vh)
 {
+    // Parse unit_l and unit_t from RAMSES info file (needed for T_min conversion)
+    {
+        std::ostringstream snap_ss;
+        snap_ss << std::setfill('0') << std::setw(5) << vh.snap;
+        const std::string info_path = vh.raw_dir + "/output_" + snap_ss.str()
+                                    + "/info_" + snap_ss.str() + ".txt";
+        std::ifstream info_f(info_path);
+        if (info_f) {
+            std::string ln;
+            while (std::getline(info_f, ln)) {
+                auto eq = ln.find('=');
+                if (eq == std::string::npos) continue;
+                const std::string key = trim(ln.substr(0, eq));
+                if (key == "unit_l")
+                    vh.unit_l = std::stod(trim(ln.substr(eq + 1)));
+                else if (key == "unit_t")
+                    vh.unit_t = std::stod(trim(ln.substr(eq + 1)));
+            }
+            LOG() << "  units: unit_l=" << vh.unit_l << " cm  unit_t=" << vh.unit_t << " s";
+        } else {
+            LOG() << "  WARNING: cannot open " << info_path
+                  << " — unit_l/unit_t default to 1 (T_min conversion skipped)";
+        }
+    }
 
     get_totcell(vh);
     return get_cell(vh);

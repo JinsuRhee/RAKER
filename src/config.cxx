@@ -54,6 +54,10 @@ bool g_load_config(const std::string &path, raker::Settings &vh)
       vh.snap = std::stod(val);
     else if (lkey == "shock_levelmin")
       vh.shock_levelmin = std::stod(val);
+    else if (lkey == "t_min")
+      vh.shock_set.T_min = std::stod(val);
+    else if (lkey == "group_mach_tol")
+      vh.shock_set.group_mach_tol = std::stod(val);
     // Box settings
     else if (lkey == "xmin")
       vh.box_xr[0] = std::stod(val);

@@ -226,13 +226,17 @@ void save_shock(raker::Settings &vh, cell::CellArr &cells)
     std::filesystem::create_directories(vh.out_dir);
     const std::filesystem::path out(vh.out_dir);
 
+    std::ostringstream snap_ss;
+    snap_ss << std::setfill('0') << std::setw(5) << vh.snap;
+    const std::string snap_str = snap_ss.str();
+
     // ── Write shock.dat: rank 0 writes, others stream via MPI_Send ────────────
     // MPI-IO is avoided because /data100 is NFS and concurrent parallel writes
     // to the same file cause hangs.  Rank 0 receives each rank's rec_buf in
     // 128 MB chunks and fwrites them sequentially.
     {
         int64_t total_n = static_cast<int64_t>(ns);
-        const std::string path = (out / "shock.dat").string();
+        const std::string path = (out / ("shock_" + snap_str + ".dat")).string();
         const int32_t REC = 80;
 
 #ifdef RAKER_USE_MPI
@@ -362,7 +366,7 @@ void save_shock(raker::Settings &vh, cell::CellArr &cells)
 
     // ── Write shock_group.dat ────────────────────────────────────────────────
     {
-        const std::string path = (out / "shock_group.dat").string();
+        const std::string path = (out / ("shock_group_" + snap_str + ".dat")).string();
         FILE *fp = fopen(path.c_str(), "wb");
         if (!fp) { LOG() << "save_shock: [ERROR] cannot open " << path; return; }
 
@@ -418,7 +422,7 @@ void save_shock(raker::Settings &vh, cell::CellArr &cells)
 
     // ── Write shock_boundary.dat ─────────────────────────────────────────────
     {
-        const std::string path = (out / "shock_boundary.dat").string();
+        const std::string path = (out / ("shock_boundary_" + snap_str + ".dat")).string();
         FILE *fp = fopen(path.c_str(), "wb");
         if (!fp) { LOG() << "save_shock: [ERROR] cannot open " << path; return; }
 

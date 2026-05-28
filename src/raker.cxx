@@ -77,6 +77,19 @@ int main(int argc, char **argv)
       LOG() << "  Cell Loaded — local: " << ncell_local << "  total: " << ncell_total;
   }
 
+  // Convert T_min from physical Kelvin to simulation units (p/rho)
+  // T_sim = T_K * kB / (unit_v^2 * mu * mp)  where unit_v = unit_l/unit_t
+  if (vh.shock_set.T_min > 0.0 && vh.unit_l != 1.0 && vh.unit_t != 1.0) {
+    constexpr double kB = 1.380649e-16;    // erg/K  (CGS)
+    constexpr double mp = 1.6726219e-24;   // g      (CGS)
+    constexpr double mu = 0.59;            // mean molecular weight (fully ionized)
+    const double unit_v = vh.unit_l / vh.unit_t;
+    const double T_min_K = vh.shock_set.T_min;
+    vh.shock_set.T_min = T_min_K * kB / (unit_v * unit_v * mu * mp);
+    if (myrank == 0)
+      LOG() << "  T_min: " << T_min_K << " K → " << vh.shock_set.T_min << " (sim units)";
+  }
+
   //-----
   // Find Shocks
   //-----
